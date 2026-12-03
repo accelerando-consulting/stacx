@@ -48,8 +48,9 @@ public:
   }
 
   virtual bool ipSetApName(String apn) {
-    LEAF_NOTICE("SET LTE AP to \"%s\"", apn.c_str());
-    return modemSendCmd(HERE, "AT+CGDCONT=1,\"IP\",\"%s\"", apn.c_str());
+    LEAF_ENTER_STR(L_WARN, apn);
+    bool rc = modemSendCmd(HERE, "AT+CGDCONT=1,\"IP\",\"%s\"", apn.c_str());
+    LEAF_BOOL_RETURN(rc);
   }
 
   bool ipTestLink()
@@ -58,6 +59,7 @@ public:
     // Don't trust this shitty modem.  Make a DNS query to ensure it's REALLY up
     String dnsresult = ipDnsQuery("www.google.com", 10000);
     if (dnsresult.startsWith("DNSFAIL")) {
+      LEAF_NOTICE("DNS failed: ", dnsresult.c_str());
       LEAF_WARN("DNS is not working, modem is probably confused about being online");
       ipModemSetNeedsReboot();
       LEAF_BOOL_RETURN(false);

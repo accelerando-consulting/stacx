@@ -18,15 +18,32 @@ public:
     ip_enable_ssl = false;
   }
 
-  virtual bool modemProbe(codepoint_t where=undisclosed_location, bool quick=false);
+  virtual bool modemProbe(codepoint_t where=undisclosed_location, bool quick=false, bool no_presence=false);
   virtual bool ipModemConfigure();
   virtual bool ipConnect(String reason);
   virtual bool ipConnectFast();
   virtual bool ipConnectCautious();
 
 
+  virtual bool ipModemConfigureAp(String apn=""){
+    LEAF_ENTER_STR(L_WARN, apn);
+    bool result = false;
 
-  virtual bool ipSetApName(String apn) { return modemSendCmd(HERE, "AT+CNACT=1,\"%s\"", apn.c_str()); }
+    if ((apn == "") || (apn== "1")) {
+      result = ipSetApName(ip_ap_name);
+    }
+    else {
+      result = ipSetApName(apn);
+    }
+    LEAF_BOOL_RETURN(result);
+
+  }
+
+  virtual bool ipSetApName(String apn) {
+    LEAF_ENTER_STR(L_WARN, apn);
+    bool rc = modemSendCmd(HERE, "AT+CNACT=1,\"%s\"", apn.c_str());
+    LEAF_BOOL_RETURN(rc);
+  }
   virtual bool ipGetAddress(bool link_test=true) {
     String response = modemQuery("AT+CNACT?","+CNACT: ", 10*modem_timeout_default,HERE);
     if (response && response.startsWith("1,")) {
@@ -150,14 +167,17 @@ const char *AbstractIpSimcomLeaf::ftpErrorString(int code)
   }
 }
 
-bool AbstractIpSimcomLeaf::modemProbe(codepoint_t where, bool quick)
+bool AbstractIpSimcomLeaf::modemProbe(codepoint_t where, bool quick, bool no_presence)
 {
-  if (!AbstractIpLTELeaf::modemProbe(where, quick)) {
+  if (!AbstractIpLTELeaf::modemProbe(where, quick, no_presence)) {
     LEAF_NOTICE_AT(where, "modemProbe superclass probe failed");
     return false;
   }
 
   LEAF_ENTER_BOOL(L_NOTICE,quick);
+
+  ipModemConfigureAp();
+
   if (quick) {
     LEAF_BOOL_RETURN(true);
   }
@@ -1045,7 +1065,7 @@ bool AbstractIpSimcomLeaf::ipModemConfigure()
     }
   }
 
-  //LEAF_INFO("Set network APN to [%s]", ip_ap_name);
+  LEAF_WARN("Set network APN to [%s]", ip_ap_name);
   if (!ipSetApName(ip_ap_name)) {
     LEAF_ALERT("Modem did not accept AP name [%s]", ip_ap_name);
   }

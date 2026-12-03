@@ -552,7 +552,7 @@ void AbstractPubsubLeaf::pubsubOnConnect(bool do_subscribe)
 
 #if HAS_TICKER
   if (pubsub_reconnect_timer.active()) {
-    LEAF_WARN("Cancelling pubsub reconnect timer");
+    LEAF_NOTICE("Cancelling pubsub reconnect timer");
     pubsub_reconnect_timer.detach();
   }
 #endif

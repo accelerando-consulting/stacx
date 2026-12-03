@@ -677,6 +677,7 @@ bool IpEspLeaf::ipConnect(String reason)
     ap_setup(false);
 #else
     LEAF_ALERT("No IP connection.");
+    ipScheduleReconnect();
 #endif
   }
   LEAF_BOOL_RETURN(ip_wifi_known_state);

@@ -234,10 +234,11 @@ bool AbstractIpLeaf::ipConnect(String reason) {
   ip_connect_attempt_count++;
   ipCommsState(TRY_IP, HERE);
   ACTION("IP try (%s) #%d/%d", getNameStr(), ip_connect_attempt_count, ip_connect_attempt_max);
-  fslog(HERE, IP_LOG_FILE, "attempt %d max %d uptime_sec=%lu",
+  fslog(HERE, IP_LOG_FILE, "attempt %d max %d uptime_sec=%lu %s",
 	ip_connect_attempt_count,
 	ip_connect_attempt_max,
-	(unsigned long)millis()/1000);
+	(unsigned long)millis()/1000,
+	reason.c_str());
   return true;
 }
 

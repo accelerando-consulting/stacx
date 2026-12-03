@@ -69,6 +69,7 @@ public:
   virtual bool ipConnect(String reason);
   virtual bool ipDisconnect(bool retry=false);
   virtual bool ipModemConfigure(){return true;};
+  virtual bool ipModemConfigureAp(String apn=""){return true;};
   virtual bool ipLinkUp() { return modemSendCmd(HERE, "AT+CNACT=1"); }
   virtual bool ipLinkDown() { return modemSendCmd(HERE, "AT+CNACT=0"); }
   virtual bool ipLinkStatus(bool force_correction=false);
@@ -227,6 +228,8 @@ void AbstractIpLTELeaf::setup(void) {
 
     registerCommand(HERE,"ip_lte_status", "report the status of the LTE connection");
     registerCommand(HERE,"ip_lte_connect", "initiate an LTE connection");
+    registerCommand(HERE,"ip_lte_configure", "apply one-time modem configuration");
+    registerCommand(HERE,"ip_lte_configure_ap", "apply modem AP configuration");
     registerCommand(HERE,"ip_lte_disconnect", "terminate the LTE connection");
     registerCommand(HERE,"ip_lte_signal", "test lte signal strength");
     registerCommand(HERE,"ip_lte_network", "test lte network status");
@@ -280,7 +283,7 @@ void AbstractIpLTELeaf::onModemPresent()
   }
   setValue("device_version", modemQuery("AT+CGMR","Revision:",-1,HERE), VALUE_SET_DIRECT, VALUE_NO_SAVE, VALUE_OVERRIDE_ACL);
   LEAF_WARN("LTE modem: %s Rev %s IMEI=%s ICCID=%s",
-	    ip_device_type, ip_device_version, ip_device_imei, ip_device_iccid);
+	    ip_device_type.c_str(), ip_device_version.c_str(), ip_device_imei.c_str(), ip_device_iccid.c_str());
   publish("_ip_modem", "1");
   if (!ip_enable_gps && ipGPSPowerStatus()) {
     LEAF_NOTICE("Make sure GPS is off");
@@ -498,6 +501,7 @@ bool AbstractIpLTELeaf::commandHandler(String type, String name, String topic, S
   ELSEWHEN("ip_check_gps", ipCheckGPS(true))
   ELSEWHEN("ip_lte_connect", ipConnect("cmd"))
   ELSEWHEN("ip_lte_configure", ipModemConfigure())
+  ELSEWHEN("ip_lte_configure_ap", ipModemConfigureAp(payload))
   ELSEWHEN("ip_lte_disconnect", ipDisconnect())
   ELSEWHEN("gps_enable", ipEnableGPS())
   ELSEWHEN("gps_disable", ipDisableGPS(payload.toInt()))
