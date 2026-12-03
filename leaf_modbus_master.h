@@ -108,7 +108,7 @@ protected:
   int bus_de_pin;
   bool bus_re_invert;
   bool bus_de_invert;
-  Stream *bus_port;
+  Stream *bus_port=NULL;
   ModbusMaster *bus = NULL;
   SimpleMap <String,ModbusReadRange*> *readRanges;
   bool fake_writes = false;
@@ -309,12 +309,19 @@ public:
   {
     LEAF_ENTER(L_NOTICE);
 
+#if 0
     // flush any spam in the rx buffer
     int n = 0;
-    while (bus_port->read() != -1) n++;
-    if (n) {
-      LEAF_WARN("Flushed %d bytes from input buffer", n);
+    if (!bus_port) {
+      LEAF_ALERT("no bus port");
     }
+    else {
+      while (bus_port->read() != -1) n++;
+      if (n) {
+	LEAF_WARN("Flushed %d bytes from input buffer", n);
+      }
+    }
+#endif
 
     LEAF_LEAVE;
     Leaf::start();
